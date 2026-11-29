@@ -9,6 +9,7 @@ import type {
   PacketAnalysisReport,
   ReportGenerateResponse,
 } from "../types/diagnostics";
+import { assertJsonObject } from "./localAgentApi";
 
 export function createCloudBackendClient(baseURL: string) {
   return axios.create({
@@ -24,7 +25,7 @@ export function createCloudBackendClient(baseURL: string) {
 export async function fetchCloudHealth(baseUrl: string): Promise<CloudHealthResponse> {
   const client = createCloudBackendClient(baseUrl);
   const { data } = await client.get<CloudHealthResponse>("/api/v1/health", { timeout: 5000 });
-  return data;
+  return assertJsonObject<CloudHealthResponse>(data, "status", "/api/v1/health");
 }
 
 export async function requestAIDiagnosis(
@@ -37,7 +38,7 @@ export async function requestAIDiagnosis(
     session,
     user_question: userQuestion?.trim() || null,
   });
-  return data;
+  return assertJsonObject<AIDiagnosisResponse>(data, "summary", "/api/v1/ai/diagnose");
 }
 
 export async function requestAIExplanation(
@@ -50,7 +51,7 @@ export async function requestAIExplanation(
     topic,
     session: session ?? null,
   });
-  return data;
+  return assertJsonObject<AIExplainResponse>(data, "explanation", "/api/v1/ai/explain");
 }
 
 export async function requestCloudReport(
@@ -63,7 +64,11 @@ export async function requestCloudReport(
     session,
     ai_diagnosis: aiDiagnosis ?? null,
   });
-  return data;
+  return assertJsonObject<ReportGenerateResponse>(
+    data,
+    "markdown_report",
+    "/api/v1/reports/generate",
+  );
 }
 
 export async function requestPacketAIExplanation(
@@ -102,5 +107,9 @@ export async function requestPacketAIExplanation(
     },
     user_question: userQuestion?.trim() || null,
   });
-  return data;
+  return assertJsonObject<AIPacketExplainResponse>(
+    data,
+    "what_happened",
+    "/api/v1/ai/packet-explain",
+  );
 }

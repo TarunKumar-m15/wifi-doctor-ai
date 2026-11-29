@@ -24,6 +24,7 @@ import {
   detectLocalAnomalies,
   loadHistory,
   loadSettings,
+  normalizeEndpointUrl,
   saveSessionToHistory,
   saveSettings,
 } from "../utils/historyStorage";
@@ -137,12 +138,12 @@ export function useWifiDoctor() {
   const updateSettings = useCallback((next: AppSettings) => {
     const normalized: AppSettings = {
       ...next,
-      localAgentUrl: next.localAgentUrl.trim().replace(/\/+$/, ""),
-      cloudApiUrl: next.cloudApiUrl.trim().replace(/\/+$/, ""),
+      localAgentUrl: normalizeEndpointUrl(next.localAgentUrl, settings.localAgentUrl),
+      cloudApiUrl: normalizeEndpointUrl(next.cloudApiUrl, settings.cloudApiUrl),
     };
     saveSettings(normalized);
     setSettings(normalized);
-  }, []);
+  }, [settings.cloudApiUrl, settings.localAgentUrl]);
 
   const removeHistoryItem = useCallback((sessionId: string) => {
     const updated = deleteHistorySession(sessionId);

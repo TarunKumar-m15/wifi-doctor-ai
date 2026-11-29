@@ -14,6 +14,20 @@ import type {
 } from "../types/diagnostics";
 import { runBrowserSimulationFixture } from "./simulationFallback";
 
+/**
+ * Reject HTML SPA fallback documents or malformed non-JSON payloads before updating React state.
+ */
+export function assertJsonObject<T extends object>(
+  data: unknown,
+  requiredField: keyof T & string,
+  endpoint: string,
+): T {
+  if (!data || typeof data !== "object" || Array.isArray(data) || !(requiredField in data)) {
+    throw new Error(`Invalid JSON payload returned from ${endpoint}.`);
+  }
+  return data as T;
+}
+
 export function createLocalAgentClient(baseURL: string) {
   return axios.create({
     baseURL: baseURL.replace(/\/+$/, ""),
@@ -28,13 +42,13 @@ export function createLocalAgentClient(baseURL: string) {
 export async function fetchAgentHealth(baseUrl: string): Promise<AgentHealthResponse> {
   const client = createLocalAgentClient(baseUrl);
   const { data } = await client.get<AgentHealthResponse>("/api/v1/health", { timeout: 3500 });
-  return data;
+  return assertJsonObject<AgentHealthResponse>(data, "status", "/api/v1/health");
 }
 
 export async function fetchCurrentNetwork(baseUrl: string): Promise<NetworkTelemetry> {
   const client = createLocalAgentClient(baseUrl);
   const { data } = await client.get<NetworkTelemetry>("/api/v1/network/current", { timeout: 8000 });
-  return data;
+  return assertJsonObject<NetworkTelemetry>(data, "collection_status", "/api/v1/network/current");
 }
 
 export async function fetchNetworkInterfaces(
@@ -44,7 +58,11 @@ export async function fetchNetworkInterfaces(
   const { data } = await client.get<InterfaceInventoryResponse>("/api/v1/network/interfaces", {
     timeout: 8000,
   });
-  return data;
+  return assertJsonObject<InterfaceInventoryResponse>(
+    data,
+    "wifi_interfaces",
+    "/api/v1/network/interfaces",
+  );
 }
 
 export async function runLiveDiagnostics(settings: AppSettings): Promise<DiagnosticSession> {
@@ -54,7 +72,7 @@ export async function runLiveDiagnostics(settings: AppSettings): Promise<Diagnos
     ping_target: settings.pingTarget,
     dns_domain: settings.dnsDomain,
   });
-  return data;
+  return assertJsonObject<DiagnosticSession>(data, "session_id", "/api/v1/diagnostics/run");
 }
 
 export async function runSimulationDiagnostic(
@@ -68,7 +86,14 @@ export async function runSimulationDiagnostic(
       { scenario },
       { timeout: 4000 },
     );
-    return { session: data, source: "local_agent" };
+    return {
+      session: assertJsonObject<DiagnosticSession>(
+        data,
+        "session_id",
+        "/api/v1/diagnostics/simulate",
+      ),
+      source: "local_agent",
+    };
   } catch {
     return {
       session: runBrowserSimulationFixture(scenario),

@@ -10,11 +10,15 @@ import { runBrowserSimulationFixture } from "../services/simulationFallback";
 import * as cloudApi from "../services/cloudBackendApi";
 import {
   clearHistory,
+  DEFAULT_SETTINGS,
   detectLocalAnomalies,
   HISTORY_STORAGE_KEY,
   loadHistory,
+  loadSettings,
   saveSessionToHistory,
+  SETTINGS_STORAGE_KEY,
 } from "../utils/historyStorage";
+import { assertJsonObject } from "../services/localAgentApi";
 
 vi.mock("../services/localAgentApi", async () => {
   const actual = await vi.importActual<typeof import("../services/localAgentApi")>(
@@ -347,5 +351,19 @@ describe("Wi-Fi Doctor AI Frontend", () => {
       expect(screen.getByText(/Elevated TCP Retransmission Ratio/i)).toBeInTheDocument();
       expect(screen.getByText(/192\.168\.1\.10/)).toBeInTheDocument();
     });
+  });
+
+  it("rejects malformed endpoint URLs and HTML fallback responses safely", () => {
+    window.localStorage.setItem(
+      SETTINGS_STORAGE_KEY,
+      JSON.stringify({ localAgentUrl: "/", cloudApiUrl: "not-a-url" }),
+    );
+    const recovered = loadSettings();
+    expect(recovered.localAgentUrl).toBe(DEFAULT_SETTINGS.localAgentUrl);
+    expect(recovered.cloudApiUrl).toBe(DEFAULT_SETTINGS.cloudApiUrl);
+
+    expect(() =>
+      assertJsonObject("<!doctype html><html></html>", "collection_status", "/api/v1/network/current"),
+    ).toThrow(/Invalid JSON payload/i);
   });
 });

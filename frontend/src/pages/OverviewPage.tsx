@@ -204,7 +204,7 @@ export function OverviewPage({
           label="Connection"
           value={
             telemetry
-              ? telemetry.collection_status.replace("_", " ").toUpperCase()
+              ? (telemetry.collection_status ?? "unavailable").replace("_", " ").toUpperCase()
               : agentOnline === false
                 ? "AGENT OFFLINE"
                 : "CHECKING..."

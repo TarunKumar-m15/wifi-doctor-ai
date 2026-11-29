@@ -84,20 +84,29 @@ export function clearHistory(): DiagnosticSession[] {
   return [];
 }
 
+export function normalizeEndpointUrl(raw: unknown, fallback: string): string {
+  if (typeof raw !== "string") return fallback;
+  const trimmed = raw.trim().replace(/\/+$/, "");
+  if (!trimmed) return fallback;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return trimmed;
+    }
+  } catch {
+    // Reject relative paths like "/" or malformed URLs so baseURL never resolves to the SPA origin.
+  }
+  return fallback;
+}
+
 export function loadSettings(): AppSettings {
   try {
     const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (!raw) return DEFAULT_SETTINGS;
     const parsed = JSON.parse(raw) as Partial<AppSettings>;
     return {
-      localAgentUrl:
-        typeof parsed.localAgentUrl === "string" && parsed.localAgentUrl.trim()
-          ? parsed.localAgentUrl.trim().replace(/\/+$/, "")
-          : DEFAULT_SETTINGS.localAgentUrl,
-      cloudApiUrl:
-        typeof parsed.cloudApiUrl === "string" && parsed.cloudApiUrl.trim()
-          ? parsed.cloudApiUrl.trim().replace(/\/+$/, "")
-          : DEFAULT_SETTINGS.cloudApiUrl,
+      localAgentUrl: normalizeEndpointUrl(parsed.localAgentUrl, DEFAULT_SETTINGS.localAgentUrl),
+      cloudApiUrl: normalizeEndpointUrl(parsed.cloudApiUrl, DEFAULT_SETTINGS.cloudApiUrl),
       pingCount:
         typeof parsed.pingCount === "number" && parsed.pingCount >= 1 && parsed.pingCount <= 10
           ? Math.round(parsed.pingCount)
