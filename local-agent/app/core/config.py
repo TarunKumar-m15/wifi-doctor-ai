@@ -19,7 +19,9 @@ class LocalAgentSettings(BaseSettings):
 
     host: str = Field(default="127.0.0.1")
     port: int = Field(default=8787, ge=1024, le=65535)
-    allowed_origins: str = Field(default="http://localhost:5173,http://127.0.0.1:5173")
+    allowed_origins: str = Field(
+        default="http://localhost:5173,http://127.0.0.1:5173,https://wifi-doctor-ai.vercel.app"
+    )
     command_timeout_seconds: float = Field(default=5.0, ge=1.0, le=15.0)
     probe_timeout_seconds: float = Field(default=2.5, ge=0.5, le=10.0)
     ping_count: int = Field(default=5, ge=1, le=10)

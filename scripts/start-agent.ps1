@@ -1,5 +1,5 @@
 param(
-    [string]$AllowedOrigins = "http://localhost:5173,http://127.0.0.1:5173"
+    [string]$AllowedOrigins = "http://localhost:5173,http://127.0.0.1:5173,https://wifi-doctor-ai.vercel.app"
 )
 
 $ErrorActionPreference = "Stop"
