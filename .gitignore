@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.vite/
+playwright-report/
+test-results/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Packet Captures
+*.pcap
+*.pcapng
+
+# OS, Logs & Editors
+debug.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

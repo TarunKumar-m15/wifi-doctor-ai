@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: wifi-doctor-cloud-backend
+    runtime: python
+    rootDir: cloud-backend
+    plan: free
+    buildCommand: pip install .
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: CLOUD_ENV
+        value: production
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: CLOUD_ALLOWED_ORIGINS
+        sync: false
+      - key: AI_TIMEOUT_SECONDS
+        value: "15.0"
+      - key: CLOUD_RATE_LIMIT_GENERAL_PER_MIN
+        value: "60"
+      - key: CLOUD_RATE_LIMIT_AI_PER_MIN
+        value: "15"
